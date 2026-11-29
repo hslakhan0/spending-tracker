@@ -46,8 +46,6 @@ public class Main {
         }
 
 
-
-
         System.out.println("Welcome to HL's Spending Tracker!");
 
         // The menu will be running until the user quits
@@ -101,7 +99,6 @@ public class Main {
                 }
 
 
-
             } else if (choice.equals("2")) {
                 // Ask for the new category's name
                 String newCategory = IO.readln("New category name: ");
@@ -125,25 +122,8 @@ public class Main {
 
                 // Go through every purchase in each category and add all of them up.
                 for (String category : categories) {
-                    double total = 0;
-                    double lastTotal = 0;
-
-                    for (Purchase purchase : purchases) {
-                        LocalDate date = purchase.getDate();
-
-                        // Check if the puchase is from the month and year it is checking for.
-                        boolean sameCategory = purchase.getCategory().equals(category);
-                        boolean sameMonth = date.getMonthValue() == today.getMonthValue();
-                        boolean sameYear = date.getYear() == today.getYear();
-                        boolean fromLastMonth = date.getMonthValue() == lastMonth.getMonthValue() && date.getYear() == lastMonth.getYear();
-
-                        if (sameCategory && sameMonth && sameYear) {
-                            total = total + purchase.getAmount();
-                        }
-                        if (sameCategory && fromLastMonth) {
-                            lastTotal = lastTotal + purchase.getAmount();
-                        }
-                    }
+                    double total = monthTotal(purchases, category, today);
+                    double lastTotal = monthTotal(purchases, category, lastMonth);
 
                     // After checking purcahses, print the category's total.
                     System.out.println(category + ": $" + String.format("%.2f", total) + " (last month: $" + String.format("%.2f", lastTotal) + ")");
@@ -161,21 +141,8 @@ public class Main {
 
                 // For each category, go through each purchase and add up all the purchases in it.
                 for (String category : categories) {
-                    double total = 0;
 
-                // For each category, go through each purcahse
-                    for (Purchase purchase : purchases) {
-                        LocalDate date = purchase.getDate();
-
-                        // Check if this purchase is in this category and from this month and year
-                        boolean sameCategory = purchase.getCategory().equals(category);
-                        boolean sameMonth = date.getMonthValue() == today.getMonthValue();
-                        boolean sameYear = date.getYear() == today.getYear();
-
-                        if (sameCategory && sameMonth && sameYear) {
-                            total = total + purchase.getAmount();
-                        }
-                    }
+                    double total = monthTotal(purchases, category, today);
 
                     // If this category spent more than the biggest one so far, this category becomes the new top
                     if (total > topTotal) {
@@ -192,36 +159,51 @@ public class Main {
                 }
 
 
-
-
-
-
-
             } else if (choice.equals("5")) {
-            // Save every purchase to purchase.csv so they save until the next time.
+                // Save every purchase to purchase.csv so they save until the next time.
 
-            try {
-                PrintWriter writer = new PrintWriter("purchases.csv");
+                try {
+                    PrintWriter writer = new PrintWriter("purchases.csv");
 
-                // Write one line for each purchase added including date, category, and price. Ex: (11-28-2026, Food, 12.50)
-                for (Purchase purchase : purchases) {
-                    writer.println(purchase.getDate() + ", " + purchase.getCategory() + ", " + purchase.getAmount());
+                    // Write one line for each purchase added including date, category, and price. Ex: (11-28-2026, Food, 12.50)
+                    for (Purchase purchase : purchases) {
+                        writer.println(purchase.getDate() + ", " + purchase.getCategory() + ", " + purchase.getAmount());
+                    }
+
+                    writer.close();
+                    System.out.println("Saved " + purchases.size() + " purchases.");
+                } catch (FileNotFoundException e) {
+                    // If the file can't be made, tell the user instead of completely crashing
+                    System.out.println("Couldn't save purchases.csv.");
                 }
 
-                writer.close();
-                System.out.println("Saved " + purchases.size() + " purchases.");
-            } catch (FileNotFoundException e) {
-                // If the file can't be made, tell the user instead of completely crashing
-                System.out.println("Couldn't save purchases.csv.");
-            }
 
-
-            System.out.println("Goodbye!");
+                System.out.println("Goodbye!");
                 running = false;
             } else {
                 System.out.println("Please pick 1, 2, 3, 4, or 5.");
             }
         }
+    }
+
+    // Option 3 and 4 both need category's total for a month, so there is a loop here instead of having it written twice.
+    public static double monthTotal(ArrayList<Purchase> purchases, String category, LocalDate month) {
+        double total = 0;
+
+        for (Purchase purchase : purchases) {
+            LocalDate date = purchase.getDate();
+
+            // Check if this purchase is in this category and from this month and year
+            boolean sameCategory = purchase.getCategory().equals(category);
+            boolean sameMonth = date.getMonthValue() == month.getMonthValue();
+            boolean sameYear = date.getYear() == month.getYear();
+
+            if (sameCategory && sameMonth && sameYear) {
+                total = total + purchase.getAmount();
+            }
+        }
+
+        return total;
 
     }
 }
