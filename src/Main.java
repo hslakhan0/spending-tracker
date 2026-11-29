@@ -65,7 +65,7 @@ public class Main {
 
 
             // Get user's choice on what to do in the menu
-            String choice = IO.readln("Choose and option: ");
+            String choice = IO.readln("Choose an option: ");
 
 
             // Do what the user picked
