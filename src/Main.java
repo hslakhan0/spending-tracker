@@ -1,11 +1,13 @@
 // Spending tracker
 // A command-line tool that will track purchases based off your category.
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
+import java.util.Scanner;
 
 public class Main {
 
@@ -16,6 +18,34 @@ public class Main {
         // Holds any purchase that the user inputs
         ArrayList<Purchase> purchases = new ArrayList<>();
         ArrayList<String> categories = new ArrayList<>();
+
+        // Load saved purchases from purchases.csv, read back the purchases and load them up if purchase.csv exists.
+        try {
+            Scanner fileReader = new Scanner(new File("purchases.csv"));
+
+            // Read each line, and split it at the commas commas. Ex: 11-25-2026, Food, 12.50
+            while (fileReader.hasNextLine()) {
+                String[] parts = fileReader.nextLine().split(", ");
+                LocalDate date = LocalDate.parse(parts[0]);
+                String category = parts[1];
+                double amount = Double.parseDouble(parts[2]);
+                purchases.add(new Purchase(amount, category, date));
+
+                // Make sure a certain's purchase category is in the categories list, so the totals can show
+                if (!categories.contains(category)) {
+                    categories.add(category);
+                }
+            }
+
+            fileReader.close();
+            System.out.println("Loaded " + purchases.size() + " saved purchases.");
+        } catch (FileNotFoundException e) {
+            // No file yet, so start with no purchases. This would happen if it is the first time running.
+            System.out.println("No saved purchases yet.");
+        }
+
+
+        
 
         System.out.println("Welcome to HL's Spending Tracker!");
 
