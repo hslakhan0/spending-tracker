@@ -77,6 +77,12 @@ public class Main {
                     // Ask what the purchase was for
                     String category = IO.readln("Category: ");
 
+                    // The file splits each line at commas, so a comma would break loading. A blank name will not have a name in totals.
+                    if (category.isBlank() || category.contains(",")) {
+                        System.out.println("A category can't be empty or have a comma, so the purchase was not added.");
+                        continue;
+                    }
+
                     // If it detects the purchase is being added to a new category, it will create a new category
                     if (!categories.contains(category)) {
                         categories.add(category);
@@ -104,7 +110,9 @@ public class Main {
                 String newCategory = IO.readln("New category name: ");
 
                 // Add new category only if it doesn't already exist.
-                if (categories.contains(newCategory)) {
+                if (newCategory.isBlank() || newCategory.contains(",")) {
+                    System.out.println("A category can't be empty or have a comma.");
+                } else if (categories.contains(newCategory)) {
                     System.out.println(newCategory + " already exists.");
                 } else {
                     categories.add(newCategory);
