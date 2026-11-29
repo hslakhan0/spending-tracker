@@ -132,51 +132,12 @@ public class Main {
 
             } else if (choice.equals("4")) {
 
-                // Get today's date so we know what month it is right now
-                LocalDate today = LocalDate.now();
-
-                // Start with no top category and have all at $0, replace everytime a bigger total shows up.
-                String topCategory = "";
-                double topTotal = 0;
-
-                // For each category, go through each purchase and add up all the purchases in it.
-                for (String category : categories) {
-
-                    double total = monthTotal(purchases, category, today);
-
-                    // If this category spent more than the biggest one so far, this category becomes the new top
-                    if (total > topTotal) {
-                        topCategory = category;
-                        topTotal = total;
-                    }
-                }
-
-                // Show the top category, or a message if nothing was spent this month
-                if (topCategory.equals("")) {
-                    System.out.println("No spending this month yet.");
-                } else {
-                    System.out.println("Top category: " + topCategory + " ($" + String.format("%.2f", topTotal) + ")");
-                }
-
+                showTopCategory(purchases, categories);
 
             } else if (choice.equals("5")) {
                 // Save every purchase to purchase.csv so they save until the next time.
 
-                try {
-                    PrintWriter writer = new PrintWriter("purchases.csv");
-
-                    // Write one line for each purchase added including date, category, and price. Ex: (11-28-2026, Food, 12.50)
-                    for (Purchase purchase : purchases) {
-                        writer.println(purchase.getDate() + ", " + purchase.getCategory() + ", " + purchase.getAmount());
-                    }
-
-                    writer.close();
-                    System.out.println("Saved " + purchases.size() + " purchases.");
-                } catch (FileNotFoundException e) {
-                    // If the file can't be made, tell the user instead of completely crashing
-                    System.out.println("Couldn't save purchases.csv.");
-                }
-
+                savePurchases(purchases);
 
                 System.out.println("Goodbye!");
                 running = false;
@@ -205,6 +166,51 @@ public class Main {
 
         return total;
 
+    }
+
+    public static void savePurchases(ArrayList<Purchase> purchases) {
+        try {
+            PrintWriter writer = new PrintWriter("purchases.csv");
+
+            // Write one line for each purchase added including date, category, and price. Ex: (11-28-2026, Food, 12.50)
+            for (Purchase purchase : purchases) {
+                writer.println(purchase.getDate() + ", " + purchase.getCategory() + ", " + purchase.getAmount());
+            }
+
+            writer.close();
+            System.out.println("Saved " + purchases.size() + " purchases.");
+        } catch (FileNotFoundException e) {
+            // If the file can't be made, tell the user instead of completely crashing
+            System.out.println("Couldn't save purchases.csv.");
+        }
+    }
+
+    public static void showTopCategory(ArrayList<Purchase> purchases, ArrayList<String> categories) {
+        // Get today's date so we know what month it is right now
+        LocalDate today = LocalDate.now();
+
+        // Start with no top category and have all at $0, replace everytime a bigger total shows up.
+        String topCategory = "";
+        double topTotal = 0;
+
+        // For each category, go through each purchase and add up all the purchases in it.
+        for (String category : categories) {
+
+            double total = monthTotal(purchases, category, today);
+
+            // If this category spent more than the biggest one so far, this category becomes the new top
+            if (total > topTotal) {
+                topCategory = category;
+                topTotal = total;
+            }
+        }
+
+        // Show the top category, or a message if nothing was spent this month
+        if (topCategory.equals("")) {
+            System.out.println("No spending this month yet.");
+        } else {
+            System.out.println("Top category: " + topCategory + " ($" + String.format("%.2f", topTotal) + ")");
+        }
     }
 }
 
