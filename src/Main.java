@@ -118,12 +118,15 @@ public class Main {
             } else if (choice.equals("3")) {
                 // Get today's date so it knows which month to get information on.
                 LocalDate today = LocalDate.now();
+                // minusMonths(1) goes back a month. Works for January and goes back to December of last year.
+                LocalDate lastMonth = today.minusMonths(1);
 
                 System.out.println("Spending this month:");
 
                 // Go through every purchase in each category and add all of them up.
                 for (String category : categories) {
                     double total = 0;
+                    double lastTotal = 0;
 
                     for (Purchase purchase : purchases) {
                         LocalDate date = purchase.getDate();
@@ -132,14 +135,18 @@ public class Main {
                         boolean sameCategory = purchase.getCategory().equals(category);
                         boolean sameMonth = date.getMonthValue() == today.getMonthValue();
                         boolean sameYear = date.getYear() == today.getYear();
+                        boolean fromLastMonth = date.getMonthValue() == lastMonth.getMonthValue() && date.getYear() == lastMonth.getYear();
 
                         if (sameCategory && sameMonth && sameYear) {
                             total = total + purchase.getAmount();
                         }
+                        if (sameCategory && fromLastMonth) {
+                            lastTotal = lastTotal + purchase.getAmount();
+                        }
                     }
 
                     // After checking purcahses, print the category's total.
-                    System.out.println(category + ": $" + String.format("%.2f", total));
+                    System.out.println(category + ": $" + String.format("%.2f", total) + " (last month: $" + String.format("%.2f", lastTotal) + ")");
                 }
 
 
