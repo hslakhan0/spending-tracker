@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class Main {
@@ -45,7 +46,7 @@ public class Main {
         }
 
 
-        
+
 
         System.out.println("Welcome to HL's Spending Tracker!");
 
@@ -69,29 +70,35 @@ public class Main {
 
             // Do what the user picked
             if (choice.equals("1")) {
-                // Ask for amount and make it be a double
-                String amountText = IO.readln("Amount: ");
-                double amount = Double.parseDouble(amountText);
+                // If the amount or date is typed wrong, show a message that the format is messed up instead of entirely crashing.
+                try {
+                    // Ask for amount and make it be a double
+                    String amountText = IO.readln("Amount: ");
+                    double amount = Double.parseDouble(amountText);
 
-                // Ask what the purchase was for
-                String category = IO.readln("Category: ");
+                    // Ask what the purchase was for
+                    String category = IO.readln("Category: ");
 
-                // If it detects the purchase is being added to a new category, it will create a new category
-                if (!categories.contains(category)) {
-                    categories.add(category);
+                    // If it detects the purchase is being added to a new category, it will create a new category
+                    if (!categories.contains(category)) {
+                        categories.add(category);
+                    }
+
+                    // Ask for the date and it needs to be MM-DD-YYYY.
+                    // Java defaults as YYYY-MM-DD so I added DateTimeFormatter
+                    String dateText = IO.readln("Date (MM-DD-YYYY): ");
+                    DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM-dd-yyyy");
+                    LocalDate date = LocalDate.parse(dateText, dateFormat);
+
+                    //Purchases are being saved in the list
+                    Purchase purchase = new Purchase(amount, category, date);
+                    purchases.add(purchase);
+                    System.out.println("Purchase added! Total purchases: " + purchases.size());
+                } catch (NumberFormatException e) {
+                    System.out.println("That amount is not a number, so the purchase was not added.");
+                } catch (DateTimeParseException e) {
+                    System.out.println("That date isn't right, so the purchase was not added.");
                 }
-
-                // Ask for the date and it needs to be MM-DD-YYYY.
-                // Java defaults as YYYY-MM-DD so I added DateTimeFormatter
-                String dateText = IO.readln("Date (MM-DD-YYYY): ");
-                DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM-dd-yyyy");
-                LocalDate date = LocalDate.parse(dateText, dateFormat);
-
-                //Purchases are being saved in the list
-                Purchase purchase = new Purchase(amount, category, date);
-                purchases.add(purchase);
-                System.out.println("Purchase added! Total purchases: " + purchases.size());
-
 
 
 
