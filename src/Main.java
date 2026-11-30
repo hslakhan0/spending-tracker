@@ -1,5 +1,5 @@
 // Spending tracker
-// A command-line tool that tracks your purchases by category. 
+// A command-line tool that tracks your purchases by category.
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -12,7 +12,7 @@ import java.util.Scanner;
 
 public class Main {
 
-    // The program starts here: load saved, purchases, greet the user, then show the menu.
+    // The program starts here: load saved purchases, greet the user, then show the menu.
     public static void main(String[] args) {
 
 
@@ -24,7 +24,7 @@ public class Main {
         try {
             Scanner fileReader = new Scanner(new File("purchases.csv"));
 
-            // Each line looks like 2026-11-25, Food, 12.50, so splitting ", " gives the date, category, and amount.
+            // Each line looks like 2026-11-25, Food, 12.5, so splitting at ", " gives the date, category, and amount.
             while (fileReader.hasNextLine()) {
                 String[] parts = fileReader.nextLine().split(", ");
                 LocalDate date = LocalDate.parse(parts[0]);
@@ -32,7 +32,7 @@ public class Main {
                 double amount = Double.parseDouble(parts[2]);
                 purchases.add(new Purchase(amount, category, date));
 
-                // Make sure a certain purchase category is in the categories list, so the totals can show
+                // Make sure each purchase's category is in the categories list, so the totals can show it.
                 if (!categories.contains(category)) {
                     categories.add(category);
                 }
