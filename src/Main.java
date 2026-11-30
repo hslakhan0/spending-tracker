@@ -1,5 +1,5 @@
 // Spending tracker
-// A command-line tool that will track purchases based off your category.
+// A command-line tool that tracks your purchases by category. 
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -12,19 +12,19 @@ import java.util.Scanner;
 
 public class Main {
 
-    // Program will start here and greet the user at the system.out.println
+    // The program starts here: load saved, purchases, greet the user, then show the menu.
     public static void main(String[] args) {
 
 
-        // Holds any purchase that the user inputs
+        // One list for purchases and one for category names, so a category can exist even before purchases are made.
         ArrayList<Purchase> purchases = new ArrayList<>();
         ArrayList<String> categories = new ArrayList<>();
 
-        // Load saved purchases from purchases.csv, read back the purchases and load them up if purchase.csv exists.
+        // Load saved purchases from purchases.csv, read back the purchases and load them up if purchases.csv exists.
         try {
             Scanner fileReader = new Scanner(new File("purchases.csv"));
 
-            // Read each line, and split it at the commas commas. Ex: 11-25-2026, Food, 12.50
+            // Each line looks like 2026-11-25, Food, 12.50, so splitting ", " gives the date, category, and amount.
             while (fileReader.hasNextLine()) {
                 String[] parts = fileReader.nextLine().split(", ");
                 LocalDate date = LocalDate.parse(parts[0]);
@@ -32,7 +32,7 @@ public class Main {
                 double amount = Double.parseDouble(parts[2]);
                 purchases.add(new Purchase(amount, category, date));
 
-                // Make sure a certain's purchase category is in the categories list, so the totals can show
+                // Make sure a certain purchase category is in the categories list, so the totals can show
                 if (!categories.contains(category)) {
                     categories.add(category);
                 }
@@ -48,7 +48,7 @@ public class Main {
 
         System.out.println("Welcome to HL's Spending Tracker!");
 
-        // The menu will be running until the user quits
+        // Keep showing the menu until option 5 sets this to false.
         boolean running = true;
 
         while (running) {
@@ -62,7 +62,7 @@ public class Main {
             System.out.println("5. Quit");
 
 
-            // Get user's choice on what to do in the menu
+            // Read the choice as text instead of a number, so typing letters goes to the else instead of crashing.
             String choice = IO.readln("Choose an option: ");
 
 
@@ -70,7 +70,7 @@ public class Main {
             if (choice.equals("1")) {
                 // If the amount or date is typed wrong, show a message that the format is messed up instead of entirely crashing.
                 try {
-                    // Ask for amount and make it be a double
+                    // parseDouble fails on text like abc, which jumps down to the NumberFormatException catch.
                     String amountText = IO.readln("Amount: ");
                     double amount = Double.parseDouble(amountText);
 
@@ -83,18 +83,17 @@ public class Main {
                         continue;
                     }
 
-                    // If it detects the purchase is being added to a new category, it will create a new category
+                    // Make the category if it's new, so the user doesn't have to use option 2 first.
                     if (!categories.contains(category)) {
                         categories.add(category);
                     }
 
-                    // Ask for the date and it needs to be MM-DD-YYYY.
-                    // Java defaults as YYYY-MM-DD so I added DateTimeFormatter
+                    // Java expects YYYY-MM-DD by default, so DateTimeFormatter lets the user type MM-DD-YYYY instead.
                     String dateText = IO.readln("Date (MM-DD-YYYY): ");
                     DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM-dd-yyyy");
                     LocalDate date = LocalDate.parse(dateText, dateFormat);
 
-                    //Purchases are being saved in the list
+                    // If we are at this point, the amount, category, and date were all OK, so the purchase gets added.
                     Purchase purchase = new Purchase(amount, category, date);
                     purchases.add(purchase);
                     System.out.println("Purchase added! Total purchases: " + purchases.size());
@@ -109,7 +108,7 @@ public class Main {
                 // Ask for the new category's name
                 String newCategory = IO.readln("New category name: ");
 
-                // Add new category only if it doesn't already exist.
+                // Add the category only if the name is OK and it isn't already in the list, so it is not in the totals twice.
                 if (newCategory.isBlank() || newCategory.contains(",")) {
                     System.out.println("A category can't be empty or have a comma.");
                 } else if (categories.contains(newCategory)) {
@@ -133,7 +132,7 @@ public class Main {
                     double total = monthTotal(purchases, category, today);
                     double lastTotal = monthTotal(purchases, category, lastMonth);
 
-                    // After checking purcahses, print the category's total.
+                    // %.2f always shows two decimals, so 12.5 prints as $12.50
                     System.out.println(category + ": $" + String.format("%.2f", total) + " (last month: $" + String.format("%.2f", lastTotal) + ")");
                 }
 
@@ -143,8 +142,8 @@ public class Main {
                 showTopCategory(purchases, categories);
 
             } else if (choice.equals("5")) {
-                // Save every purchase to purchase.csv so they save until the next time.
 
+                // Save when quitting, so the purchases are still there the next time the program starts.
                 savePurchases(purchases);
 
                 System.out.println("Goodbye!");
@@ -155,14 +154,14 @@ public class Main {
         }
     }
 
-    // Option 3 and 4 both need category's total for a month, so there is a loop here instead of having it written twice.
+    // Options 3 and 4 both need a category's total for one month, so the loop is written once here instead of twice.
     public static double monthTotal(ArrayList<Purchase> purchases, String category, LocalDate month) {
         double total = 0;
 
         for (Purchase purchase : purchases) {
             LocalDate date = purchase.getDate();
 
-            // Check if this purchase is in this category and from this month and year
+            // Check the year too, so the previous year's purchase in a November does not count towards this November.
             boolean sameCategory = purchase.getCategory().equals(category);
             boolean sameMonth = date.getMonthValue() == month.getMonthValue();
             boolean sameYear = date.getYear() == month.getYear();
@@ -180,7 +179,7 @@ public class Main {
         try {
             PrintWriter writer = new PrintWriter("purchases.csv");
 
-            // Write one line for each purchase added including date, category, and price. Ex: (11-28-2026, Food, 12.50)
+            // Write one line for each purchase added including date, category, and price. Ex: (2026-11-28, Food, 12.50)
             for (Purchase purchase : purchases) {
                 writer.println(purchase.getDate() + ", " + purchase.getCategory() + ", " + purchase.getAmount());
             }
@@ -197,23 +196,22 @@ public class Main {
         // Get today's date so we know what month it is right now
         LocalDate today = LocalDate.now();
 
-        // Start with no top category and have all at $0, replace everytime a bigger total shows up.
+        // Start with no top category and $0, and replace them every time a bigger total shows up.
         String topCategory = "";
         double topTotal = 0;
 
-        // For each category, go through each purchase and add up all the purchases in it.
         for (String category : categories) {
-
             double total = monthTotal(purchases, category, today);
 
             // If this category spent more than the biggest one so far, this category becomes the new top
+            // Using > instead of >= means if two categories tie, the one that came first stays on top.
             if (total > topTotal) {
                 topCategory = category;
                 topTotal = total;
             }
         }
 
-        // Show the top category, or a message if nothing was spent this month
+        // topCategory is empty if no category had any spending.
         if (topCategory.equals("")) {
             System.out.println("No spending this month yet.");
         } else {
@@ -222,33 +220,28 @@ public class Main {
     }
 }
 
-// User enters a purchase.
-
+// One purchase. It holds how much, what category, and when it was purchased.
 class Purchase {
 
-    // What the purchase will keep track of
-    private double amount; // this will show the amount spent.
-    private String category; // this will show which category the amount spent goes into.
-    private LocalDate date; // this will show what date the money was spent.
+    private double amount;
+    private String category;
+    private LocalDate date;
 
-    // New purchase is being based off the user's info
     public Purchase (double amount, String category, LocalDate date) {
         this.amount = amount;
         this.category = category;
         this.date = date;
     }
 
-    // Returns the amount that was spent
+    // The fields are private, so these methods let the rest of the program read them.
     public double getAmount() {
         return amount;
     }
 
-    // Returns which category the purchase was for
     public String getCategory() {
         return category;
     }
 
-    // Returns when the purchase happened
     public LocalDate getDate() {
         return date;
     }
